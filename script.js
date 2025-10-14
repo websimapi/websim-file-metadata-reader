@@ -54,8 +54,14 @@ document.addEventListener('DOMContentLoaded', () => {
             const C2PA_UUID = [0xbe, 0x7a, 0xcf, 0xcb, 0x97, 0xa9, 0x42, 0xe8, 0x9c, 0x71, 0x99, 0x94, 0x91, 0xe3, 0xaf, 0xac];
             let foundC2PA = false;
 
-            if (typeof MP4Box === 'undefined' || typeof cbor === 'undefined') {
-                resolve({ c2pa: "MP4Box or CBOR library not loaded."});
+            // Corrected check for library availability.
+            // cbor-x exposes a global 'CBOR', not 'cbor'.
+            if (typeof MP4Box === 'undefined') {
+                resolve({ c2pa_error: "MP4Box library not loaded." });
+                return;
+            }
+            if (typeof CBOR === 'undefined') {
+                resolve({ c2pa_error: "CBOR library not loaded." });
                 return;
             }
 
@@ -77,7 +83,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         if (match) {
                             foundC2PA = true;
                             try {
-                                const decoded = cbor.decode(box.data);
+                                const decoded = CBOR.decode(box.data); // Corrected to use CBOR
                                 resolve({ c2pa: decoded });
                             } catch (err) {
                                 resolve({ c2pa_error: "Found C2PA box, but failed to decode CBOR payload.", details: err.message });
