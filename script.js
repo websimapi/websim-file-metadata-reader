@@ -27,8 +27,14 @@ document.addEventListener('DOMContentLoaded', () => {
         const tagsPromise = new Promise((resolve) => {
             window.jsmediatags.read(file, {
                 onSuccess: (tag) => {
-                    displayCoverArt(tag.tags.picture);
-                    resolve(tag.tags);
+                    // It's possible for a file to have no tags, so we need to check.
+                    if (tag && tag.tags) {
+                        displayCoverArt(tag.tags.picture);
+                        resolve(tag.tags);
+                    } else {
+                        // Resolve with a clear message if no tags are found.
+                        resolve({ info: "No standard tags found in file." });
+                    }
                 },
                 onError: (error) => {
                     console.error(error);
