@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>File Metadata Reader</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Roboto+Mono&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="app">
+        <header>
+            <img src="logo.png" alt="Logo" id="logo">
+            <h1>File Metadata Reader</h1>
+        </header>
+        
+        <p>Select a media file (e.g., MP3, MP4, FLAC) to view its metadata.</p>
+        
+        <label for="file-input" class="file-label">
+            <span id="file-name">Click to select a file</span>
+        </label>
+        <input type="file" id="file-input" accept="audio/*,video/*,.flac,.ogg">
+        
+        <div id="metadata-container">
+            <div id="cover-art-container">
+                <img id="cover-art" src="placeholder.png" alt="Album Cover Art">
+            </div>
+            <div id="metadata-content">
+                 <h2>Metadata</h2>
+                 <pre id="metadata-output">Select a file to see its metadata here.</pre>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jsmediatags/3.9.5/jsmediatags.min.js"></script>
+    <script src="script.js"></script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
+
