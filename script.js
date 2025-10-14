@@ -25,6 +25,13 @@ document.addEventListener('DOMContentLoaded', () => {
         };
 
         const tagsPromise = new Promise((resolve) => {
+            // Add a guard to ensure the library is loaded.
+            if (!window.jsmediatags) {
+                console.error("jsmediatags library not found.");
+                resolve({ error: "jsmediatags library not loaded." });
+                return;
+            }
+
             window.jsmediatags.read(file, {
                 onSuccess: (tag) => {
                     // It's possible for a file to have no tags, so we need to check.
@@ -120,13 +127,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 mp4boxfile.flush();
                 
                 // After flush() is called, all synchronous box parsing is done.
-                // We use setTimeout to check for C2PA *after* the current event loop tick.
-                setTimeout(() => {
-                    if (!isPromiseSettled && !foundC2PA) {
-                        resolve({ c2pa: "No C2PA metadata box found." });
-                        isPromiseSettled = true;
-                    }
-                }, 0);
+                // If the box was found, the promise is already resolved. If not, resolve now.
+                if (!isPromiseSettled && !foundC2PA) {
+                    resolve({ c2pa: "No C2PA metadata box found." });
+                    isPromiseSettled = true;
+                }
             };
             
             reader.onerror = function(e) {
