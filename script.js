@@ -53,6 +53,7 @@ document.addEventListener('DOMContentLoaded', () => {
             // C2PA UUID: be7acfcb-97a9-42e8-9c71-999491e3afac
             const C2PA_UUID = [0xbe, 0x7a, 0xcf, 0xcb, 0x97, 0xa9, 0x42, 0xe8, 0x9c, 0x71, 0x99, 0x94, 0x91, 0xe3, 0xaf, 0xac];
             let foundC2PA = false;
+            let isPromiseSettled = false;
 
             // Corrected check for library availability.
             // cbor-x exposes a global 'CBOR', not 'cbor'.
@@ -71,6 +72,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const mp4boxfile = MP4Box.createFile();
 
                 mp4boxfile.onBox = function(box) {
+                    if (isPromiseSettled) return;
                     if (box.type === 'uuid') {
                         const usertype = box.usertype;
                         let match = usertype && usertype.length === 16;
@@ -88,6 +90,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             } catch (err) {
                                 resolve({ c2pa_error: "Found C2PA box, but failed to decode CBOR payload.", details: err.message });
                             }
+                            isPromiseSettled = true;
                             mp4boxfile.stop();
                         }
                     }
@@ -99,8 +102,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 };
 
                 mp4boxfile.onError = function(e) {
+                    if (isPromiseSettled) return;
                     // Don't reject, just resolve with error info
                     resolve({ c2pa_error: "Error parsing MP4 file.", details: e });
+                    isPromiseSettled = true;
                 };
 
                 const buffer = arrayBuffer;
@@ -108,14 +113,20 @@ document.addEventListener('DOMContentLoaded', () => {
                 mp4boxfile.appendBuffer(buffer);
                 mp4boxfile.flush();
                 
-                // After parsing the entire file, if no C2PA box was found, resolve.
-                if (!foundC2PA) {
-                    resolve({ c2pa: "No C2PA metadata box found." });
-                }
+                // After flush() is called, all synchronous box parsing is done.
+                // We use setTimeout to check for C2PA *after* the current event loop tick.
+                setTimeout(() => {
+                    if (!isPromiseSettled && !foundC2PA) {
+                        resolve({ c2pa: "No C2PA metadata box found." });
+                        isPromiseSettled = true;
+                    }
+                }, 0);
             };
             
             reader.onerror = function(e) {
+                if (isPromiseSettled) return;
                 resolve({ c2pa_error: "Could not read file.", details: e });
+                isPromiseSettled = true;
             };
 
             reader.readAsArrayBuffer(file);
